@@ -53,10 +53,10 @@ func BasicAuthForRealm(accounts Accounts, realm string) HandlerFunc {
 	pairs := processAccounts(accounts)
 	return func(c *Context) {
 		// Search user in the slice of allowed credentials
-		user, found := pairs.searchCredential(c.requestHeader("Authorization"))
+		user, found := pairs.searchCredential(c.requestHeader(HeaderAuthorization))
 		if !found {
 			// Credentials doesn't match, we return 401 and abort handlers chain.
-			c.Header("WWW-Authenticate", realm)
+			c.Header(HeaderWWWAuthenticate, realm)
 			c.AbortWithStatus(http.StatusUnauthorized)
 			return
 		}
@@ -102,10 +102,10 @@ func BasicAuthForProxy(accounts Accounts, realm string) HandlerFunc {
 	realm = "Basic realm=" + strconv.Quote(realm)
 	pairs := processAccounts(accounts)
 	return func(c *Context) {
-		proxyUser, found := pairs.searchCredential(c.requestHeader("Proxy-Authorization"))
+		proxyUser, found := pairs.searchCredential(c.requestHeader(HeaderProxyAuthorization))
 		if !found {
 			// Credentials doesn't match, we return 407 and abort handlers chain.
-			c.Header("Proxy-Authenticate", realm)
+			c.Header(HeaderProxyAuthenticate, realm)
 			c.AbortWithStatus(http.StatusProxyAuthRequired)
 			return
 		}
